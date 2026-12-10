@@ -97,14 +97,14 @@ if [ "$API" -ge 29 ]; then
     # Extract 32-bit binaries
     extract "$ZIPFILE" "bin/$ABI32/dex2oat" "$MODPATH/bin" true
     extract "$ZIPFILE" "bin/$ABI32/liboat_hook.so" "$MODPATH/bin" true
-    mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/dex2oat32"
+    mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/aot32"
     mv "$MODPATH/bin/liboat_hook.so" "$MODPATH/bin/librkh32.so"
 
     # Extract 64-bit binaries
     if [ "$IS64BIT" = true ]; then
         extract "$ZIPFILE" "bin/$ABI64/dex2oat" "$MODPATH/bin" true
         extract "$ZIPFILE" "bin/$ABI64/liboat_hook.so" "$MODPATH/bin" true
-        mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/dex2oat64"
+        mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/aot64"
         mv "$MODPATH/bin/liboat_hook.so" "$MODPATH/bin/librkh64.so"
     fi
 
@@ -112,8 +112,8 @@ if [ "$API" -ge 29 ]; then
     DEV_PATH=$(tr -dc 'a-z0-9' </dev/urandom | head -c 32)
     # Patch only if the file successfully exists
     [ -f "$MODPATH/svc.apk" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/g" "$MODPATH/svc.apk"
-    [ -f "$MODPATH/bin/dex2oat32" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/" "$MODPATH/bin/dex2oat32"
-    [ -f "$MODPATH/bin/dex2oat64" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/" "$MODPATH/bin/dex2oat64"
+    [ -f "$MODPATH/bin/aot32" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/" "$MODPATH/bin/aot32"
+    [ -f "$MODPATH/bin/aot64" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/" "$MODPATH/bin/aot64"
 else
     extract "$ZIPFILE" 'system.prop' "$MODPATH"
 fi

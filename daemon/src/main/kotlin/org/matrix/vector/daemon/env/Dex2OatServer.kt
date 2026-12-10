@@ -27,8 +27,8 @@ val DEX2OAT_SELINUX_PERMISSIVE = IManagerService.DEX2OAT_SELINUX_PERMISSIVE
 val DEX2OAT_CRASHED = IManagerService.DEX2OAT_CRASHED
 
 object Dex2OatServer {
-  private const val WRAPPER32 = "bin/dex2oat32"
-  private const val WRAPPER64 = "bin/dex2oat64"
+  private const val WRAPPER32 = "bin/aot32"
+  private const val WRAPPER64 = "bin/aot64"
   private const val HOOKER32 = "bin/librkh32.so"
   private const val HOOKER64 = "bin/librkh64.so"
 
