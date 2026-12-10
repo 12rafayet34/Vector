@@ -78,16 +78,16 @@ for file in module.prop action.sh service.sh uninstall.sh sepolicy.rule framewor
 done
 
 ui_print "- Extracting Zygisk libraries"
-mkdir -p "$MODPATH/zygisk"
+mkdir -p "$MODPATH/kc"
 
 # Extract 32-bit lib
-extract "$ZIPFILE" "lib/$ABI32/libzygisk.so" "$MODPATH/zygisk" true
-mv "$MODPATH/zygisk/libzygisk.so" "$MODPATH/zygisk/${ABI32}.so"
+extract "$ZIPFILE" "lib/$ABI32/libzygisk.so" "$MODPATH/kc" true
+mv "$MODPATH/kc/libzygisk.so" "$MODPATH/kc/${ABI32}.so"
 
 # Extract 64-bit lib if supported
 if [ "$IS64BIT" = true ]; then
-    extract "$ZIPFILE" "lib/$ABI64/libzygisk.so" "$MODPATH/zygisk" true
-    mv "$MODPATH/zygisk/libzygisk.so" "$MODPATH/zygisk/${ABI64}.so"
+    extract "$ZIPFILE" "lib/$ABI64/libzygisk.so" "$MODPATH/kc" true
+    mv "$MODPATH/kc/libzygisk.so" "$MODPATH/kc/${ABI64}.so"
 fi
 
 if [ "$API" -ge 29 ]; then
@@ -122,12 +122,12 @@ ui_print "- Setting permissions"
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 [ -d "$MODPATH/bin" ] && set_perm_recursive "$MODPATH/bin" 0 2000 0755 0755 u:object_r:rkf:s0
 
-set_perm "$MODPATH/daemon" 0 0 0744
-set_perm "$MODPATH/cli" 0 0 0744
+set_perm "$MODPATH/svcd" 0 0 0744
+set_perm "$MODPATH/rkctl" 0 0 0744
 
 if [ "$(grep_prop ro.maple.enable)" = "1" ]; then
     ui_print "- Add ro.maple.enable=0"
     echo "ro.maple.enable=0" >>"$MODPATH/system.prop"
 fi
 
-ui_print "- Welcome to Vector!"
+ui_print "- Welcome to Rafayet!"
