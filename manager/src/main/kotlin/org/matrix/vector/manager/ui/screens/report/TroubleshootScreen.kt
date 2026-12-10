@@ -69,7 +69,7 @@ import org.matrix.vector.ui.show
  * - the **zip** comes from the daemon, which assembles the complete export — when the daemon is
  *   alive;
  * - the **log folder** is the fallback for when it is not, which is exactly the case for the bugs
- *   worth reporting. The manager cannot read `/data/adb/lspd/log` itself — parasitically it runs as
+ *   worth reporting. The manager cannot read `/data/adb/dusk/rk/log` itself — parasitically it runs as
  *   `com.android.shell`, with no root of its own — so that path goes out through `su`, where a
  *   refusal is an answer the reader can act on rather than a fault.
  */
@@ -315,7 +315,7 @@ private fun Step(
 /**
  * Copies the daemon's log folder somewhere the user can attach it, using root.
  *
- * The daemon chmods `/data/adb/lspd` to 0700 and owns it as root, so this is the only way to get
+ * The daemon chmods `/data/adb/dusk/rk` to 0700 and owns it as root, so this is the only way to get
  * those files off a phone with no computer attached. Invoking `su` is also what raises the grant
  * prompt, so the first press is the request.
  *
@@ -330,7 +330,7 @@ private fun Step(
 private fun exportWithRoot(): Result<String> = runCatching {
     val target = "/sdcard/Download/${logArchiveName("tar.gz")}"
     val process =
-        ProcessBuilder("su", "-c", "tar -czf $target -C /data/adb/lspd log && chmod 644 $target")
+        ProcessBuilder("su", "-c", "tar -czf $target -C /data/adb/dusk/rk log && chmod 644 $target")
             .redirectErrorStream(true)
             .start()
     val output = process.inputStream.bufferedReader().use { it.readText() }.trim()

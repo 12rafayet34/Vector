@@ -113,11 +113,11 @@ object ConfigCache {
   private fun setupMiscPath() {
     if (state.miscPath != null) return
 
-    val pathStr = PreferenceStore.getModulePrefs("lspd", 0, "config")["misc_path"] as? String
+    val pathStr = PreferenceStore.getModulePrefs("rkc", 0, "config")["misc_path"] as? String
     val path =
         if (pathStr == null) {
           val newPath = Paths.get("/data/misc", UUID.randomUUID().toString())
-          PreferenceStore.updateModulePref("lspd", 0, "config", "misc_path", newPath.toString())
+          PreferenceStore.updateModulePref("rkc", 0, "config", "misc_path", newPath.toString())
           newPath
         } else {
           Paths.get(pathStr)
@@ -128,7 +128,7 @@ object ConfigCache {
           val perms =
               PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx--x--x"))
           Files.createDirectories(state.miscPath!!, perms)
-          FileSystem.setSelinuxContextRecursive(state.miscPath!!, "u:object_r:xposed_data:s0")
+          FileSystem.setSelinuxContextRecursive(state.miscPath!!, "u:object_r:rkd:s0")
         }
         .onFailure { Log.e(TAG, "Failed to create misc directory", it) }
   }
@@ -173,7 +173,7 @@ object ConfigCache {
       ModuleDatabase.enabledModuleRows().forEach { row ->
         val pkgName = row.packageName
         var apkPath = row.apkPath
-        if (pkgName == "lspd") return@forEach
+        if (pkgName == "rkc") return@forEach
 
         val oldModule = oldState.modules[pkgName]
 

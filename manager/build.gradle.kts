@@ -27,7 +27,7 @@ kotlin {
 }
 
 // The daemon compiles this module's signing certificate into SignInfo.kt and verifies
-// the manager.apk it serves against it at runtime, so :manager must be signed with the
+// the ui.apk it serves against it at runtime, so :manager must be signed with the
 // same key as the rest of the module or InstallerVerifier rejects it.
 //
 // This is what org.lsposed.lsplugin.apksign did, written out: the same four Gradle properties, a
@@ -54,7 +54,7 @@ val injectedPackageName = rootProject.extra["injectedPackageName"] as String
 val versionHashProvider = rootProject.extra["versionHashProvider"] as Provider<String>
 
 android {
-    namespace = defaultManagerPackageName
+    namespace = "org.matrix.vector.manager"
 
     buildFeatures {
         compose = true

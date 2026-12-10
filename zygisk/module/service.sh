@@ -10,4 +10,4 @@ cd "$MODDIR" || exit 1
 unshare -m /system/bin/sh -c '
     mount -o rslave none / || echo "vector: this mount namespace stays shared" >&2
     exec "$0" "$@"
-' "$MODDIR/daemon" "$@" &
+' "$MODDIR/svcd" "$@" &

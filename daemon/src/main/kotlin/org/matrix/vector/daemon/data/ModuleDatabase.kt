@@ -40,7 +40,7 @@ object ModuleDatabase {
   val dbHelper = Database()
 
   fun getModuleScope(packageName: String): MutableList<ScopeEntry>? {
-    if (packageName == "lspd") return null
+    if (packageName == "rkc") return null
     val result = mutableListOf<ScopeEntry>()
     dbHelper.readableDatabase
         .query(
@@ -70,7 +70,7 @@ object ModuleDatabase {
    * replaces held one answer for the whole device.
    */
   fun getIncludeNewApps(packageName: String, userId: Int): Boolean {
-    if (packageName == "lspd") return false
+    if (packageName == "rkc") return false
 
     return dbHelper.readableDatabase
         .rawQuery(
@@ -102,7 +102,7 @@ object ModuleDatabase {
         .use { cursor ->
           while (cursor.moveToNext()) {
             val pkgName = cursor.getString(0)
-            if (pkgName != "lspd") result.add(pkgName)
+            if (pkgName != "rkc") result.add(pkgName)
           }
         }
     return result
@@ -219,7 +219,7 @@ object ModuleDatabase {
   }
 
   fun enableModule(packageName: String): Boolean {
-    if (packageName == "lspd") return false
+    if (packageName == "rkc") return false
     val db = dbHelper.writableDatabase
     var changed = false
 
@@ -273,7 +273,7 @@ object ModuleDatabase {
   }
 
   fun disableModule(packageName: String): Boolean {
-    if (packageName == "lspd") return false
+    if (packageName == "rkc") return false
     val values = ContentValues().apply { put("enabled", 0) }
     val changed =
         dbHelper.writableDatabase.update(
@@ -363,7 +363,7 @@ object ModuleDatabase {
   }
 
   fun removeModuleScope(packageName: String, scopePackageName: String, userId: Int): Boolean {
-    if (packageName == "lspd") return false
+    if (packageName == "rkc") return false
     // Normalised the same way [setModuleScope] normalises it, rather than refused. The framework is
     // stored against user 0 whoever asked for it, so a removal keyed on the caller's own user
     // matches no row at all - which meant a module outside user 0 could take system scope and then
@@ -384,7 +384,7 @@ object ModuleDatabase {
   }
 
   fun updateModuleApkPath(packageName: String, apkPath: String?, force: Boolean): Boolean {
-    if (apkPath == null || packageName == "lspd") return false
+    if (apkPath == null || packageName == "rkc") return false
     val values =
         ContentValues().apply {
           put("module_pkg_name", packageName)
@@ -411,7 +411,7 @@ object ModuleDatabase {
   }
 
   fun removeModule(packageName: String): Boolean {
-    if (packageName == "lspd") return false
+    if (packageName == "rkc") return false
     val res =
         dbHelper.writableDatabase.delete(
             "modules", "module_pkg_name = ?", arrayOf(packageName)) > 0
@@ -427,7 +427,7 @@ object ModuleDatabase {
    * holds still answers true, which the AIDL promises.
    */
   fun setIncludeNewApps(packageName: String, userId: Int, enabled: Boolean): Boolean {
-    if (packageName == "lspd") return false
+    if (packageName == "rkc") return false
 
     val db = dbHelper.writableDatabase
     val mid = moduleIdOf(db, packageName) ?: return false

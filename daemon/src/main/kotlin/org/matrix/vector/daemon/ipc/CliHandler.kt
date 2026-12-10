@@ -239,7 +239,7 @@ object CliHandler {
         ConfigCache.requestCacheUpdate()
         val miscPath = ConfigCache.state.miscPath
         if (miscPath != null)
-            PreferenceStore.updateModulePref("lspd", 0, "config", "misc_path", miscPath.toString())
+            PreferenceStore.updateModulePref("rkc", 0, "config", "misc_path", miscPath.toString())
 
         "Database restored from $path. Daemon state is being refreshed."
       }
@@ -259,7 +259,7 @@ object CliHandler {
         ConfigCache.requestCacheUpdate()
         val miscPath = ConfigCache.state.miscPath
         if (miscPath != null)
-            PreferenceStore.updateModulePref("lspd", 0, "config", "misc_path", miscPath.toString())
+            PreferenceStore.updateModulePref("rkc", 0, "config", "misc_path", miscPath.toString())
 
         "Database reset successfully. Schema recreated."
       }

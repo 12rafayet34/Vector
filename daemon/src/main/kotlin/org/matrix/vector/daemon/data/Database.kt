@@ -100,7 +100,7 @@ class Database(context: Context? = FakeContext()) :
 
     // Insert self
     db.execSQL(
-        "INSERT OR IGNORE INTO modules (module_pkg_name, apk_path) VALUES ('lspd', ?)",
+        "INSERT OR IGNORE INTO modules (module_pkg_name, apk_path) VALUES ('rkc', ?)",
         arrayOf(FileSystem.managerApkPath.toString()))
   }
 
@@ -119,7 +119,7 @@ class Database(context: Context? = FakeContext()) :
 
     // Backup existing database file
     runCatching {
-      val backupFile = File(FileSystem.dbPath.parent, "modules_config_lsposed.db")
+      val backupFile = File(FileSystem.dbPath.parent, "modules_config_backup.db")
       FileSystem.dbPath.copyTo(backupFile, overwrite = true)
       Log.i(TAG, "LSPosed backup created: ${backupFile.absolutePath}")
     }
@@ -127,7 +127,7 @@ class Database(context: Context? = FakeContext()) :
     // Prepare migration by renaming LSPosed tables to avoid name collisions
     val lspTables = listOf("modules", "modules_state", "scope", "module_configs")
     for (table in lspTables) {
-      runCatching { db.execSQL("ALTER TABLE `$table` RENAME TO `lsp_$table`;") }
+      runCatching { db.execSQL("ALTER TABLE `$table` RENAME TO `rk_$table`;") }
     }
 
     // Create Vector schema
@@ -140,8 +140,8 @@ class Database(context: Context? = FakeContext()) :
           """
             INSERT OR IGNORE INTO modules (module_pkg_name, apk_path, enabled)
             SELECT m.module_pkg_name, m.apk_path, MAX(COALESCE(s.enabled, 0))
-            FROM lsp_modules m
-            LEFT JOIN lsp_modules_state s ON m.module_pkg_name = s.module_pkg_name
+            FROM rk_modules m
+            LEFT JOIN rk_modules_state s ON m.module_pkg_name = s.module_pkg_name
             GROUP BY m.module_pkg_name;
         """)
 
@@ -150,7 +150,7 @@ class Database(context: Context? = FakeContext()) :
           """
             INSERT OR IGNORE INTO scope (mid, app_pkg_name, user_id)
             SELECT m.mid, ls.app_pkg_name, ls.user_id
-            FROM lsp_scope ls
+            FROM rk_scope ls
             JOIN modules m ON ls.module_pkg_name = m.module_pkg_name;
         """)
 
@@ -159,7 +159,7 @@ class Database(context: Context? = FakeContext()) :
           """
             INSERT OR IGNORE INTO configs (module_pkg_name, user_id, `group`, `key`, data)
             SELECT module_pkg_name, user_id, group_name, key_name, data
-            FROM lsp_module_configs;
+            FROM rk_module_configs;
         """)
 
       Log.i(TAG, "Migration from LSPosed successful.")
@@ -170,7 +170,7 @@ class Database(context: Context? = FakeContext()) :
     } finally {
       // Cleanup leftover LSPosed tables
       val cleanUp =
-          lspTables.map { "lsp_$it" } + listOf("android_metadata", "app_configs", "lspd_configs")
+          lspTables.map { "rk_$it" } + listOf("android_metadata", "app_configs", "rkc_configs")
       for (table in cleanUp) {
         runCatching { db.execSQL("DROP TABLE IF EXISTS `$table`;") }
       }

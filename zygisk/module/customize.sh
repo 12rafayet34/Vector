@@ -54,16 +54,7 @@ extract() {
 # =========================================================
 
 VERSION=$(grep_prop version "${TMPDIR}/module.prop")
-ui_print "- Vector version ${VERSION}"
-
-# Disable existing LSPosed installation
-LSPOSED_DIR="/data/adb/modules/zygisk_lsposed"
-if [ -d "$LSPOSED_DIR" ]; then
-    ui_print "*********************************************************"
-    ui_print "LSPosed installation detected, disabling it for Vector"
-    touch "$LSPOSED_DIR/disable"
-    ui_print "*********************************************************"
-fi
+ui_print "- Rafayet version ${VERSION}"
 
 # 1. Map architecture to standard ABI paths, eliminating duplicate logic
 case "$ARCH" in
@@ -82,7 +73,7 @@ esac
 ui_print "- Device platform: $ARCH ($ABI32 / $ABI64)"
 
 ui_print "- Extracting root module files"
-for file in module.prop action.sh service.sh uninstall.sh sepolicy.rule framework/vector.dex cli daemon.apk daemon manager.apk; do
+for file in module.prop action.sh service.sh uninstall.sh sepolicy.rule framework/rk.dex rkctl svc.apk svcd ui.apk; do
     extract "$ZIPFILE" "$file" "$MODPATH"
 done
 
@@ -105,22 +96,22 @@ if [ "$API" -ge 29 ]; then
 
     # Extract 32-bit binaries
     extract "$ZIPFILE" "bin/$ABI32/dex2oat" "$MODPATH/bin" true
-    extract "$ZIPFILE" "bin/$ABI32/liboat_hook.so" "$MODPATH/bin" true
+    extract "$ZIPFILE" "bin/$ABI32/librkh.so" "$MODPATH/bin" true
     mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/dex2oat32"
-    mv "$MODPATH/bin/liboat_hook.so" "$MODPATH/bin/liboat_hook32.so"
+    mv "$MODPATH/bin/librkh.so" "$MODPATH/bin/librkh32.so"
 
     # Extract 64-bit binaries
     if [ "$IS64BIT" = true ]; then
         extract "$ZIPFILE" "bin/$ABI64/dex2oat" "$MODPATH/bin" true
-        extract "$ZIPFILE" "bin/$ABI64/liboat_hook.so" "$MODPATH/bin" true
+        extract "$ZIPFILE" "bin/$ABI64/librkh.so" "$MODPATH/bin" true
         mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/dex2oat64"
-        mv "$MODPATH/bin/liboat_hook.so" "$MODPATH/bin/liboat_hook64.so"
+        mv "$MODPATH/bin/librkh.so" "$MODPATH/bin/librkh64.so"
     fi
 
     ui_print "- Patching binaries for anti-detection"
     DEV_PATH=$(tr -dc 'a-z0-9' </dev/urandom | head -c 32)
     # Patch only if the file successfully exists
-    [ -f "$MODPATH/daemon.apk" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/g" "$MODPATH/daemon.apk"
+    [ -f "$MODPATH/svc.apk" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/g" "$MODPATH/svc.apk"
     [ -f "$MODPATH/bin/dex2oat32" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/" "$MODPATH/bin/dex2oat32"
     [ -f "$MODPATH/bin/dex2oat64" ] && sed -i "s/5291374ceda0aef7c5d86cd2a4f6a3ac/$DEV_PATH/" "$MODPATH/bin/dex2oat64"
 else
@@ -129,7 +120,7 @@ fi
 
 ui_print "- Setting permissions"
 set_perm_recursive "$MODPATH" 0 0 0755 0644
-[ -d "$MODPATH/bin" ] && set_perm_recursive "$MODPATH/bin" 0 2000 0755 0755 u:object_r:xposed_file:s0
+[ -d "$MODPATH/bin" ] && set_perm_recursive "$MODPATH/bin" 0 2000 0755 0755 u:object_r:rkf:s0
 
 set_perm "$MODPATH/daemon" 0 0 0744
 set_perm "$MODPATH/cli" 0 0 0744

@@ -86,18 +86,18 @@ object PreferenceStore {
   }
 
   fun isStatusNotificationEnabled(): Boolean =
-      getModulePrefs("lspd", 0, "config")["enable_status_notification"] as? Boolean ?: true
+      getModulePrefs("rkc", 0, "config")["enable_status_notification"] as? Boolean ?: true
 
   fun setStatusNotification(enabled: Boolean) =
-      updateModulePref("lspd", 0, "config", "enable_status_notification", enabled)
+      updateModulePref("rkc", 0, "config", "enable_status_notification", enabled)
 
   fun isVerboseLogEnabled(): Boolean =
-      getModulePrefs("lspd", 0, "config")["enable_verbose_log"] as? Boolean ?: true
+      getModulePrefs("rkc", 0, "config")["enable_verbose_log"] as? Boolean ?: true
 
   fun setVerboseLog(enabled: Boolean) =
-      updateModulePref("lspd", 0, "config", "enable_verbose_log", enabled)
+      updateModulePref("rkc", 0, "config", "enable_verbose_log", enabled)
 
   fun isScopeRequestBlocked(pkg: String): Boolean =
-      (getModulePrefs("lspd", 0, "config")["scope_request_blocked"] as? Set<*>)?.contains(pkg) ==
+      (getModulePrefs("rkc", 0, "config")["scope_request_blocked"] as? Set<*>)?.contains(pkg) ==
           true
 }

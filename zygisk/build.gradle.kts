@@ -99,7 +99,7 @@ androidComponents {
         // Stage all files in a temporary directory inside 'build' before zipping
         val tempModuleDir = project.layout.buildDirectory.dir("module/${variant.name}")
         val zipFileName =
-            "Vector-v${versionNameProvider.get()}-${versionCodeProvider.get()}-$variantCapped.zip"
+            "Rafayet-v${versionNameProvider.get()}-${versionCodeProvider.get()}-$variantCapped.zip"
 
         // Using Sync ensures that stale files from previous runs are removed.
         val prepareModuleFilesTask =
@@ -113,7 +113,7 @@ androidComponents {
                 )
                 into(tempModuleDir)
                 from("${rootProject.projectDir}/README.md")
-                from("$projectDir/module") { exclude("module.prop", "action.sh", "daemon") }
+                from("$projectDir/module") { exclude("module.prop", "action.sh", "svcd") }
                 from("$projectDir/module") {
                     include("module.prop")
                     expand(
@@ -132,18 +132,18 @@ androidComponents {
                     filter<ReplaceTokens>("tokens" to tokens)
                 }
                 from("$projectDir/module") {
-                    include("daemon")
+                    include("svcd")
                     val tokens =
                         mapOf("DEBUG" to if (variantLowered == "debug") "true" else "false")
                     filter<ReplaceTokens>("tokens" to tokens)
                 }
                 from(project(":manager").tasks.getByName("package$variantCapped").outputs) {
                     include("*.apk")
-                    rename(".*\\.apk", "manager.apk")
+                    rename(".*\\.apk", "ui.apk")
                 }
                 from(project(":daemon").tasks.getByName("package$variantCapped").outputs) {
                     include("*.apk")
-                    rename(".*\\.apk", "daemon.apk")
+                    rename(".*\\.apk", "svc.apk")
                 }
                 into("lib") {
                     val libDir = variantLowered + "/strip${variantCapped}DebugSymbols"
@@ -163,7 +163,7 @@ androidComponents {
                             .dir("intermediates/cmake/$variantLowered/obj")
                     ) {
                         include("**/dex2oat")
-                        include("**/liboat_hook.so")
+                        include("**/librkh.so")
                     }
                 }
                 val dexOutPath =
@@ -177,7 +177,7 @@ androidComponents {
                         )
                 into("framework") {
                     from(dexOutPath)
-                    rename("classes.dex", "vector.dex")
+                    rename("classes.dex", "rk.dex")
                 }
                 val injected = objects.newInstance<Injected>(tempModuleDir.get().asFile.path)
                 doLast {
@@ -240,9 +240,9 @@ androidComponents {
 
         // The manager alone, for the edit-build-look loop.
         //
-        // Every root provider's install stages into /data/adb/modules_update and lets the next
+        // Every root provider's install stages into /data/adb/pmods_update and lets the next
         // boot promote it, while the daemon resolves the manager APK beside its own - in
-        // /data/adb/modules, the live one. So a one-line Compose change costs a reboot. These
+        // /data/adb/pmods, the live one. So a one-line Compose change costs a reboot. These
         // three put the APK where the daemon reads it and restart the process holding it.
         //
         // Not solved by teaching the daemon to prefer modules_update: that pairs a new manager
@@ -256,8 +256,8 @@ androidComponents {
                 commandLine(
                     "adb",
                     "push",
-                    tempModuleDir.get().asFile.resolve("manager.apk"),
-                    "/data/local/tmp/manager.apk",
+                    tempModuleDir.get().asFile.resolve("ui.apk"),
+                    "/data/local/tmp/ui.apk",
                 )
             }
 
@@ -279,8 +279,8 @@ androidComponents {
                     "shell",
                     "su",
                     "-c",
-                    "'cat /data/local/tmp/manager.apk > /data/adb/modules/$moduleId/manager.apk && " +
-                        "{ [ -r /data/local/tmp/daemon.apk ] || rm -f /data/local/tmp/manager.apk; }'",
+                    "'cat /data/local/tmp/ui.apk > /data/adb/pmods/$moduleId/ui.apk && " +
+                        "{ [ -r /data/local/tmp/svc.apk ] || rm -f /data/local/tmp/ui.apk; }'",
                 )
             }
 

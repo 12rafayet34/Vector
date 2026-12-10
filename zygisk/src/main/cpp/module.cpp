@@ -422,7 +422,7 @@ void VectorModule::postServerSpecialize(const zygisk::ServerSpecializeArgs *args
                           ipc_bridge.IsSystemServerRunning(env_);
     // The real `serial` service is registered by then, and a lookup returning it would be
     // indistinguishable from a successful rendezvous.
-    std::string bridgeServiceName = is_late_inject ? "serial_vector" : "serial";
+    std::string bridgeServiceName = is_late_inject ? "serial_rk" : "serial";
     auto system_binder = ipc_bridge.RequestSystemServerBinder(env_, bridgeServiceName);
     if (!system_binder) {
         LOGE("Failed to get system server IPC binder. Aborting injection.");

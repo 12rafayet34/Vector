@@ -42,8 +42,8 @@ private const val TAG = "VectorFileSystem"
 /**
  * What the module installer labels the module tree, and what [FileSystem] holds it to.
  *
- * Chosen over `xposed_file` because the manager APK is read by whoever receives it: the shipped
- * `sepolicy.rule` grants `xposed_file` to `shell` but not to `untrusted_app`, so an installed
+ * Chosen over `rkf` because the manager APK is read by whoever receives it: the shipped
+ * `sepolicy.rule` grants `rkf` to `shell` but not to `untrusted_app`, so an installed
  * manager could no longer update itself. The platform allows every `appdomain` and `coredomain`
  * to read a `system_file`, which covers both.
  */
@@ -74,13 +74,13 @@ val ModuleLoad.apkOrNull: ModuleCode?
   get() = (this as? ModuleLoad.Loaded)?.apk
 
 object FileSystem {
-  val basePath: Path = Paths.get("/data/adb/lspd")
+  val basePath: Path = Paths.get("/data/adb/dusk/rk")
   val logDirPath: Path = basePath.resolve("log")
   val oldLogDirPath: Path = basePath.resolve("log.old")
   val modulePath: Path = basePath.resolve("modules")
   val socketPath: Path = basePath.resolve(".cli_sock")
   val daemonApkPath: Path = Paths.get(System.getProperty("java.class.path", ""))
-  val managerApkPath: Path = daemonApkPath.parent.resolve("manager.apk")
+  val managerApkPath: Path = daemonApkPath.parent.resolve("ui.apk")
   val configDirPath: Path = basePath.resolve("config")
   val dbPath: File = configDirPath.resolve("modules_config.db").toFile()
 
@@ -133,8 +133,8 @@ object FileSystem {
   }
 
   fun setupCli(): String {
-    val cliSource = daemonApkPath.parent.resolve("cli").toFile()
-    val cliDest = basePath.resolve("cli").toFile()
+    val cliSource = daemonApkPath.parent.resolve("rkctl").toFile()
+    val cliDest = basePath.resolve("rkctl").toFile()
     if (cliSource.exists()) {
       runCatching {
             cliSource.copyTo(cliDest, overwrite = true)
@@ -463,7 +463,7 @@ object FileSystem {
   fun getPreloadDex(obfuscate: Boolean): SharedMemory? {
     if (preloadDex == null) {
       runCatching {
-            FileInputStream("framework/vector.dex").use { preloadDex = readDex(it, obfuscate) }
+            FileInputStream("framework/rk.dex").use { preloadDex = readDex(it, obfuscate) }
           }
           .onFailure { Log.e(TAG, "Failed to load framework dex", it) }
     }
@@ -480,9 +480,9 @@ object FileSystem {
     val path = modulePath.resolve(userId.toString()).resolve(packageName).resolve(dir).normalize()
     path.toFile().mkdirs()
 
-    if (SELinux.getFileContext(path.toString()) != "u:object_r:xposed_data:s0") {
+    if (SELinux.getFileContext(path.toString()) != "u:object_r:rkd:s0") {
       runCatching {
-            setSelinuxContextRecursive(path, "u:object_r:xposed_data:s0")
+            setSelinuxContextRecursive(path, "u:object_r:rkd:s0")
             if (uid != -1) Os.chown(path.toString(), uid, uid)
             Os.chmod(path.toString(), "755".toInt(8))
           }
@@ -502,9 +502,9 @@ object FileSystem {
    * which is the whole reason the same module loads the same library without trouble in an ordinary
    * process and fails only in system_server.
    *
-   * The way past it is not a new rule but the one this module already ships. xposed_data is a type
+   * The way past it is not a new rule but the one this module already ships. rkd is a type
    * we declare ourselves, outside the data_file_type attribute that neverallow is written against,
-   * and `allow * xposed_data {file dir} *` already reaches every domain - system_server included.
+   * and `allow * rkd {file dir} *` already reaches every domain - system_server included.
    * A copy placed under it is one system_server may map executable. Extraction has a second
    * benefit: the library ends up at offset zero of an ordinary file, so it no longer has to be
    * stored uncompressed and page-aligned inside the APK to be mappable at all.
@@ -561,8 +561,8 @@ object FileSystem {
               // the label is what actually decides whether system_server may map these files.
               Os.chmod(dir.parent.toString(), "711".toInt(8))
               Os.chmod(dir.toString(), "711".toInt(8))
-              setSelinuxContextRecursive(dir, "u:object_r:xposed_data:s0")
-              SELinux.setFileContext(dir.parent.toString(), "u:object_r:xposed_data:s0")
+              setSelinuxContextRecursive(dir, "u:object_r:rkd:s0")
+              SELinux.setFileContext(dir.parent.toString(), "u:object_r:rkd:s0")
               dir.toString()
             }
           }
@@ -649,7 +649,7 @@ object FileSystem {
             addProcOutput("dmesg.log", "dmesg")
 
             // Gather system module states safely
-            val magiskDataDir = File("/data/adb/modules")
+            val magiskDataDir = File("/data/adb/pmods")
             if (magiskDataDir.exists() && magiskDataDir.isDirectory) {
               magiskDataDir.listFiles()?.forEach { moduleDir ->
                 val modName = moduleDir.name

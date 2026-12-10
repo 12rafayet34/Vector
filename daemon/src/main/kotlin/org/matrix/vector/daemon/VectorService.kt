@@ -296,7 +296,7 @@ object VectorService : IVectorDaemon.Stub() {
           val targetUser = if (isRemovedForAllUsers) null else userId
           PreferenceStore.deleteModulePrefs(moduleName, userId, group = null)
           // The one preference of a module that is not stored under the module. "Never ask again"
-          // writes the package into a set belonging to "lspd", so the line above — which deletes
+          // writes the package into a set belonging to "rkc", so the line above — which deletes
           // what is filed under the module's own name — walks straight past it, and the package
           // stayed blocked after it was uninstalled. Nothing else ever removes it: the CLI does not
           // know the key and the manager offers no way back, so a module blocked by a mis-tap could
@@ -306,7 +306,7 @@ object VectorService : IVectorDaemon.Stub() {
           // `moduleName` here is whatever the broadcast named, and once a package is fully removed
           // its metadata is gone, so this branch cannot tell a module from anything else —
           // `isXposedModule` is decided below, and only for one that was still in our database. A
-          // package that was never blocked costs the one read of the "lspd" config row that
+          // package that was never blocked costs the one read of the "rkc" config row that
           // [unblockScopeRequests] starts with, and nothing else.
           if (isRemovedForAllUsers) unblockScopeRequests(moduleName)
           if (isRemovedForAllUsers && ModuleDatabase.removeModule(moduleName)) {
@@ -575,19 +575,19 @@ object VectorService : IVectorDaemon.Stub() {
   /**
    * The modules that may not ask for scope again.
    *
-   * Filed under "lspd" rather than under the module it names, because it records the user's decision
+   * Filed under "rkc" rather than under the module it names, because it records the user's decision
    * about a module rather than that module's own configuration. That is also why uninstalling a
    * module does not take it away — `deleteModulePrefs` deletes what is filed under the module's own
    * name — and why [unblockScopeRequests] has to exist.
    */
   @Suppress("UNCHECKED_CAST")
   private fun blockedScopeRequests(): Set<String> =
-      PreferenceStore.getModulePrefs("lspd", 0, "config")["scope_request_blocked"] as? Set<String>
+      PreferenceStore.getModulePrefs("rkc", 0, "config")["scope_request_blocked"] as? Set<String>
           ?: emptySet()
 
   private fun blockScopeRequests(packageName: String) {
     PreferenceStore.updateModulePref(
-        "lspd", 0, "config", "scope_request_blocked", blockedScopeRequests() + packageName)
+        "rkc", 0, "config", "scope_request_blocked", blockedScopeRequests() + packageName)
   }
 
   /**
@@ -603,7 +603,7 @@ object VectorService : IVectorDaemon.Stub() {
     val blocked = blockedScopeRequests()
     if (packageName !in blocked) return
     PreferenceStore.updateModulePref(
-        "lspd", 0, "config", "scope_request_blocked", blocked - packageName)
+        "rkc", 0, "config", "scope_request_blocked", blocked - packageName)
     Log.i(TAG, "$packageName was uninstalled; it may ask for scope again if it returns")
   }
 }

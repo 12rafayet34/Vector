@@ -47,7 +47,7 @@ import org.matrix.vector.ui.net.VectorDns
 /**
  * Hand-rolled service location, deliberately not a DI framework.
  *
- * The manager normally runs *parasitically*: `ParasiticManagerHooker` injects `manager.apk` into
+ * The manager normally runs *parasitically*: `ParasiticManagerHooker` injects `ui.apk` into
  * the `com.android.shell` process, so this app's `AndroidManifest.xml` is never installed. Nothing
  * declared in it exists at runtime — no `ContentProvider`, therefore no `androidx.startup`, and no
  * guaranteed custom `Application`. Anything that self-initialises through `InitializationProvider`

@@ -69,7 +69,7 @@ object ParasiticManagerHooker {
                         // The pre-rename name, removed so an upgraded host is not left carrying a
                         // stale copy of the manager in its cache forever.
                         runCatching { File("${appInfo.dataDir}/cache/lsposed.apk").delete() }
-                        val dstPath = "${appInfo.dataDir}/cache/vector-manager.apk"
+                        val dstPath = "${appInfo.dataDir}/cache/vector-ui.apk"
                         runCatching {
                                 FileInputStream(sourcePath).use { input ->
                                     FileOutputStream(dstPath).use { output ->

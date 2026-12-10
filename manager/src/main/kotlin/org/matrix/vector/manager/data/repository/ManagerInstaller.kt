@@ -364,7 +364,7 @@ class ManagerInstaller(private val context: Context, private val daemon: DaemonC
     private data class Comparison(val installedAt: Long, val verdict: ManagerCopy)
 
     private companion object {
-        const val WRITE_NAME = "manager.apk"
+        const val WRITE_NAME = "ui.apk"
 
         /** How much of an APK is held at once while it is being hashed. */
         const val DIGEST_CHUNK = 64 * 1024

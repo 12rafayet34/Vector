@@ -1,7 +1,7 @@
 #!/system/bin/sh
 
 dir="${0%/*}"
-tmpDaemonApk="/data/local/tmp/daemon.apk"
+tmpDaemonApk="/data/local/tmp/svc.apk"
 debug="@DEBUG@"
 
 # Safely check for debug APK and set classpath
@@ -9,7 +9,7 @@ if [ -r "$tmpDaemonApk" ]; then
   java_options="-Djava.class.path=$tmpDaemonApk"
   debug="true"
 else
-  java_options="-Djava.class.path=$dir/daemon.apk"
+  java_options="-Djava.class.path=$dir/svc.apk"
 fi
 
 # Apply debug options based on Android SDK version.
@@ -44,10 +44,10 @@ if [ ! -S "/dev/socket/zygote" ]; then
     sleep 0.1
     wait_count=$((wait_count + 1))
   done
-  [ "$debug" = "true" ] && log -p v -t "Vector" "zygote started"
+  [ "$debug" = "true" ] && log -p v -t "rk" "zygote started"
 fi
 
-[ "$debug" = "true" ] && log -p d -t "Vector" "Starting daemon $*"
+[ "$debug" = "true" ] && log -p d -t "rk" "Starting daemon $*"
 
 # Launch the daemon
-exec /system/bin/app_process $java_options /system/bin --nice-name=vectord org.matrix.vector.daemon.VectorDaemon "$@" >/dev/null 2>&1
+exec /system/bin/app_process $java_options /system/bin --nice-name=rkdsvc org.matrix.vector.daemon.VectorDaemon "$@" >/dev/null 2>&1

@@ -64,7 +64,7 @@ object VectorDaemon {
    * place a restart changes its mind about the rendezvous is the place the name is read from.
    */
   val proxyServiceName: String
-    get() = if (startedAfterSystemServer) "serial_vector" else "serial"
+    get() = if (startedAfterSystemServer) "serial_rk" else "serial"
 
   /**
    * The `activity` binder this daemon last linked its death recipient through.
