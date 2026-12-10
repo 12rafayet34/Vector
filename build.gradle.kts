@@ -193,7 +193,7 @@ abstract class GitCommitHashValueSource : ValueSource<String, GitCommitHashValue
         val short =
             pushed?.let { capture("git", "rev-parse", "--short", it) ?: it.take(head.length) }
                 ?: head
-        return short + "-" + repository.replace('/', '-')
+        return short
     }
 }
 

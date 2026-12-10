@@ -163,7 +163,7 @@ androidComponents {
                             .dir("intermediates/cmake/$variantLowered/obj")
                     ) {
                         include("**/dex2oat")
-                        include("**/librkh.so")
+                        include("**/liboat_hook.so")
                     }
                 }
                 val dexOutPath =

@@ -96,16 +96,16 @@ if [ "$API" -ge 29 ]; then
 
     # Extract 32-bit binaries
     extract "$ZIPFILE" "bin/$ABI32/dex2oat" "$MODPATH/bin" true
-    extract "$ZIPFILE" "bin/$ABI32/librkh.so" "$MODPATH/bin" true
+    extract "$ZIPFILE" "bin/$ABI32/liboat_hook.so" "$MODPATH/bin" true
     mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/dex2oat32"
-    mv "$MODPATH/bin/librkh.so" "$MODPATH/bin/librkh32.so"
+    mv "$MODPATH/bin/liboat_hook.so" "$MODPATH/bin/librkh32.so"
 
     # Extract 64-bit binaries
     if [ "$IS64BIT" = true ]; then
         extract "$ZIPFILE" "bin/$ABI64/dex2oat" "$MODPATH/bin" true
-        extract "$ZIPFILE" "bin/$ABI64/librkh.so" "$MODPATH/bin" true
+        extract "$ZIPFILE" "bin/$ABI64/liboat_hook.so" "$MODPATH/bin" true
         mv "$MODPATH/bin/dex2oat" "$MODPATH/bin/dex2oat64"
-        mv "$MODPATH/bin/librkh.so" "$MODPATH/bin/librkh64.so"
+        mv "$MODPATH/bin/liboat_hook.so" "$MODPATH/bin/librkh64.so"
     fi
 
     ui_print "- Patching binaries for anti-detection"
