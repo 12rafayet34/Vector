@@ -10,6 +10,7 @@ import android.system.OsConstants
 import android.util.Log
 import java.io.File
 import java.io.FileDescriptor
+import org.matrix.vector.daemon.data.FileSystem
 import java.io.FileInputStream
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -135,8 +136,12 @@ object Dex2OatServer {
       checkAndAddDex2Oat("/apex/com.android.art/bin/dex2oatd64")
     }
 
-    openDex2oat(4, "/data/adb/pmods/rafayet/bin/librkh32.so")
-    openDex2oat(5, "/data/adb/pmods/rafayet/bin/librkh64.so")
+    // Resolve the hooker libs beside the daemon APK (the module dir) rather than hardcoding a
+    // mount path, so this works whether the root manager exposes modules under /data/adb/modules,
+    // /data/adb/pmods, or anywhere else the daemon was launched from.
+    val moduleDir = FileSystem.daemonApkPath.parent.toString()
+    openDex2oat(4, "$moduleDir/bin/librkh32.so")
+    openDex2oat(5, "$moduleDir/bin/librkh64.so")
   }
 
   private fun hasSePolicyErrors(): Boolean {
