@@ -222,6 +222,7 @@ val versionNameProvider = providers.of(GitLatestTagValueSource::class.java) {}
 val injectedPackageName = "com.android.shell"
 val injectedPackageUid = 2000
 val defaultManagerPackageName = "com.rafayet.msvc"
+val managerNamespace = "org.matrix.vector.manager"
 
 val androidTargetSdkVersion = 37
 val androidMinSdkVersion = 27
@@ -244,6 +245,7 @@ extra.set("injectedPackageName", injectedPackageName)
 extra.set("injectedPackageUid", injectedPackageUid)
 
 extra.set("defaultManagerPackageName", defaultManagerPackageName)
+extra.set("managerNamespace", managerNamespace)
 
 extra.set("androidTargetSdkVersion", androidTargetSdkVersion)
 

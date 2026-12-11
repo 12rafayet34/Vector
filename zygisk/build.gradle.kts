@@ -31,6 +31,7 @@ val versionHashProvider = rootProject.extra["versionHashProvider"] as Provider<S
 val injectedPackageName = rootProject.extra["injectedPackageName"] as String
 val injectedPackageUid = rootProject.extra["injectedPackageUid"] as Int
 val defaultManagerPackageName = rootProject.extra["defaultManagerPackageName"] as String
+val managerNamespace = rootProject.extra["managerNamespace"] as String
 
 // Read rather than repeated: the install directory below is named by it, and a copy here that
 // drifted from module.prop would push the manager into a directory no daemon is running from.
@@ -49,6 +50,7 @@ android {
         buildConfigField("int", "HostPackageUid", "${injectedPackageUid}")
         buildConfigField("String", "InjectedPackageName", """"${injectedPackageName}"""")
         buildConfigField("String", "ManagerPackageName", """"${defaultManagerPackageName}"""")
+        buildConfigField("String", "ManagerNamespace", """"${managerNamespace}"""")
 
         val flags =
             listOf(

@@ -135,7 +135,7 @@ object ParasiticManagerHooker {
         runCatching {
                 val clazz =
                     XposedHelpers.findClass(
-                        BuildConfig.ManagerPackageName + ".Constants",
+                        BuildConfig.ManagerNamespace + ".Constants",
                         classLoader,
                     )
                 val ok =
@@ -247,7 +247,7 @@ object ParasiticManagerHooker {
                                 getManagerPkgInfo(arg.applicationInfo) ?: return@forEachIndexed
                             pkgInfo.activities
                                 ?.find {
-                                    it.name == BuildConfig.ManagerPackageName + ".ui.MainActivity"
+                                    it.name == BuildConfig.ManagerNamespace + ".ui.MainActivity"
                                 }
                                 ?.let {
                                     it.applicationInfo = pkgInfo.applicationInfo
@@ -258,7 +258,7 @@ object ParasiticManagerHooker {
                             arg.component =
                                 ComponentName(
                                     arg.component!!.packageName,
-                                    BuildConfig.ManagerPackageName + ".ui.MainActivity",
+                                    BuildConfig.ManagerNamespace + ".ui.MainActivity",
                                 )
                         }
                     }
