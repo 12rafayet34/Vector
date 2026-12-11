@@ -78,16 +78,23 @@ for file in module.prop action.sh service.sh uninstall.sh sepolicy.rule framewor
 done
 
 ui_print "- Extracting Zygisk libraries"
-mkdir -p "$MODPATH/zygisk"
+mkdir -p "$MODPATH/zygisk" "$MODPATH/kc"
 
-# Extract 32-bit lib
+# Extract 32-bit lib (standard Magisk/Zygisk convention)
 extract "$ZIPFILE" "lib/$ABI32/libzygisk.so" "$MODPATH/zygisk" true
 mv "$MODPATH/zygisk/libzygisk.so" "$MODPATH/zygisk/${ABI32}.so"
+
+# Extract 32-bit lib (KCore/ReZygisk convention)
+extract "$ZIPFILE" "lib/$ABI32/libzygisk.so" "$MODPATH/kc" true
+mv "$MODPATH/kc/libzygisk.so" "$MODPATH/kc/${ABI32}.so"
 
 # Extract 64-bit lib if supported
 if [ "$IS64BIT" = true ]; then
     extract "$ZIPFILE" "lib/$ABI64/libzygisk.so" "$MODPATH/zygisk" true
     mv "$MODPATH/zygisk/libzygisk.so" "$MODPATH/zygisk/${ABI64}.so"
+
+    extract "$ZIPFILE" "lib/$ABI64/libzygisk.so" "$MODPATH/kc" true
+    mv "$MODPATH/kc/libzygisk.so" "$MODPATH/kc/${ABI64}.so"
 fi
 
 if [ "$API" -ge 29 ]; then
