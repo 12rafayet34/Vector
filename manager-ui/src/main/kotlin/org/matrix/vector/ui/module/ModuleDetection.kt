@@ -52,12 +52,12 @@ object ModuleDetection {
 
     private const val TAG = "ModuleDetection"
 
-    private const val MODERN_ENTRY = "META-INF/xposed/java_init.list"
-    private const val SCOPE_ENTRY = "META-INF/xposed/scope.list"
-    private const val MODULE_PROP = "META-INF/xposed/module.prop"
-    private const val LEGACY_MIN_VERSION = "xposedminversion"
-    private const val LEGACY_SCOPE = "xposedscope"
-    private const val LEGACY_DESCRIPTION = "xposeddescription"
+    private const val MODERN_ENTRY = "META-INF/rk/java_init.list"
+    private const val SCOPE_ENTRY = "META-INF/rk/scope.list"
+    private const val MODULE_PROP = "META-INF/rk/module.prop"
+    private const val LEGACY_MIN_VERSION = "rkminversion"
+    private const val LEGACY_SCOPE = "rkscope"
+    private const val LEGACY_DESCRIPTION = "rkdescription"
 
     /**
      * Reads a package's module metadata, opening each APK at most once.
@@ -88,10 +88,10 @@ object ModuleDetection {
                                 runCatching {
                                         val props =
                                             Properties().apply { load(zip.getInputStream(entry)) }
-                                        minApi = props.getProperty("minApiVersion").toIntOrZero()
+                                        minApi = props.getProperty("minApi").toIntOrZero()
                                         targetApi =
-                                            props.getProperty("targetApiVersion").toIntOrZero()
-                                        static = props.getProperty("staticScope") == "true"
+                                            props.getProperty("targetApi").toIntOrZero()
+                                        static = props.getProperty("fixedScope") == "true"
                                     }
                                     .onFailure { e ->
                                         Log.w(

@@ -585,8 +585,8 @@ object ConfigCache {
     return apks.firstOrNull { apk ->
       runCatching {
             java.util.zip.ZipFile(apk).use { zip ->
-              zip.getEntry("META-INF/xposed/java_init.list") != null ||
-                  zip.getEntry("assets/xposed_init") != null
+              zip.getEntry(ModuleMetaKeys.JAVA_INIT_LIST) != null ||
+                  zip.getEntry(ModuleMetaKeys.ASSET_LEGACY_INIT) != null
             }
           }
           .getOrDefault(false)

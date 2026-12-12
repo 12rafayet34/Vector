@@ -161,15 +161,15 @@ public final class XSharedPreferences implements SharedPreferences {
             boolean xposedsharedprefs = false;
             try {
                 Map<String, Object> metaData = VectorMetaDataReader.getMetaData(new File(m.get()));
-                isModule = metaData.containsKey("xposedminversion");
+                isModule = metaData.containsKey("rkminversion");
                 if (isModule) {
-                    Object minVersionRaw = metaData.get("xposedminversion");
+                    Object minVersionRaw = metaData.get("rkminversion");
                     if (minVersionRaw instanceof Integer) {
                         xposedminversion = (Integer) minVersionRaw;
                     } else if (minVersionRaw instanceof String) {
                         xposedminversion = VectorMetaDataReader.extractIntPart((String) minVersionRaw);
                     }
-                    xposedsharedprefs = metaData.containsKey("xposedsharedprefs");
+                    xposedsharedprefs = metaData.containsKey("rksharedprefs");
                 }
             } catch (NumberFormatException | IOException e) {
                 Log.w(TAG, "Apk parser fails: " + e);

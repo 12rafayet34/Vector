@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import org.matrix.vector.ipc.ScopeEntry
 import org.matrix.vector.ipc.IVectorDaemon
 import org.matrix.vector.ipc.IFrameworkService
+import org.matrix.vector.daemon.data.ModuleMetaKeys
 import org.matrix.vector.daemon.data.ConfigCache
 import org.matrix.vector.daemon.data.ModuleDatabase
 import org.matrix.vector.daemon.data.PreferenceStore
@@ -284,7 +285,7 @@ object VectorService : IVectorDaemon.Stub() {
         }
     var isXposedModule =
         appInfo != null &&
-            (appInfo.metaData?.containsKey("xposedminversion") == true ||
+            (appInfo.metaData?.containsKey(ModuleMetaKeys.META_MIN_VERSION) == true ||
                 ConfigCache.getModuleApkPath(appInfo) != null)
 
     when (action) {

@@ -270,13 +270,13 @@ object FileSystem {
             ZipFile(File(apkPath)).use { zip ->
               val props =
                   Properties().apply {
-                    zip.getEntry("META-INF/xposed/module.prop")?.let { entry ->
+                    zip.getEntry(ModuleMetaKeys.MODULE_PROP)?.let { entry ->
                       runCatching { zip.getInputStream(entry).use { load(it) } }
                     }
                   }
-              if (!props.getProperty("staticScope").toBoolean()) return@use null
+              if (!props.getProperty(ModuleMetaKeys.PROP_STATIC_SCOPE).toBoolean()) return@use null
               val claimed =
-                  zip.getEntry("META-INF/xposed/scope.list")?.let { entry ->
+                  zip.getEntry(ModuleMetaKeys.SCOPE_LIST)?.let { entry ->
                     zip.getInputStream(entry).bufferedReader().useLines { lines ->
                       lines.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
                     }
@@ -320,26 +320,26 @@ object FileSystem {
             // app already reads the same file with Properties.load.
             val props =
                 Properties().apply {
-                  zip.getEntry("META-INF/xposed/module.prop")?.let { entry ->
+                  zip.getEntry(ModuleMetaKeys.MODULE_PROP)?.let { entry ->
                     // Properties.load rejects a malformed \uXXXX escape, which the old hand-rolled
                     // parser tolerated. Keep that tolerance: a bad module.prop must not make the
                     // APK unloadable, not least because a legacy module is selected by
-                    // assets/xposed_init and needs no module.prop at all.
+                    // assets/rk_init and needs no module.prop at all.
                     runCatching { zip.getInputStream(entry).use { load(it) } }
                         .onFailure { Log.w(TAG, "Malformed module.prop in $apkPath", it) }
                   }
                 }
 
-            val targetApi = leadingInt(props.getProperty("targetApiVersion"))
+            val targetApi = leadingInt(props.getProperty(ModuleMetaKeys.PROP_TARGET_API))
             targetApiVersion = targetApi
-            autoHotReload = props.getProperty("autoHotReload")?.trim().toBoolean()
+            autoHotReload = props.getProperty(ModuleMetaKeys.PROP_AUTO_HOT_RELOAD)?.trim().toBoolean()
             // The module-wide mode ExceptionMode.DEFAULT resolves to. Anything that is not
             // "passthrough" - absent, misspelled, or an explicit "protective" - keeps the
             // protective default the API specifies.
             exceptionPassthrough =
                 props.getProperty("exceptionMode")?.trim().equals("passthrough", true)
 
-            val hasLegacyFile = zip.getEntry("assets/xposed_init") != null
+            val hasLegacyFile = zip.getEntry(ModuleMetaKeys.ASSET_LEGACY_INIT) != null
 
             // Determine Loading Strategy based on Priority: API 101+ > Legacy > API 100
             val strategy =
@@ -365,13 +365,13 @@ object FileSystem {
             when (strategy) {
               "MODERN" -> {
                 isLegacy = false
-                readList("META-INF/xposed/java_init.list", moduleClassNames)
-                readList("META-INF/xposed/native_init.list", moduleLibraryNames)
+                readList(ModuleMetaKeys.JAVA_INIT_LIST, moduleClassNames)
+                readList(ModuleMetaKeys.NATIVE_INIT_LIST, moduleLibraryNames)
               }
               "LEGACY" -> {
                 isLegacy = true
-                readList("assets/xposed_init", moduleClassNames)
-                readList("assets/native_init", moduleLibraryNames)
+                readList(ModuleMetaKeys.ASSET_LEGACY_INIT, moduleClassNames)
+                readList(ModuleMetaKeys.ASSET_NATIVE_INIT, moduleLibraryNames)
               }
               "UNSUPPORTED" -> {
                 Log.w(TAG, "Module $apkPath uses API 100 which is no longer supported.")

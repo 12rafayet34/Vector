@@ -4,7 +4,7 @@ package org.matrix.vector.ipc;
  * One generation of a module's executable code, as the daemon read it out of the module APK.
  *
  * <p>Named for what it is rather than where it came from: it is no longer "an APK" in any useful
- * sense - the dex lives in shared memory, the entry lists come from {@code META-INF/xposed/}, and
+ * sense - the dex lives in shared memory, the entry lists come from {@code META-INF/rk/}, and
  * two of the fields are policy read out of {@code module.prop}. A hot reload consists of handing an
  * injected process a second one of these for a module it has already loaded.</p>
  */
@@ -17,7 +17,7 @@ parcelable ModuleCode {
 
     /**
      * Fully qualified names of the module's Java entry classes, from
-     * {@code META-INF/xposed/java_init.list} (or {@code assets/xposed_init} for a legacy module).
+     * {@code META-INF/rk/java_init.list} (or {@code assets/rk_init} for a legacy module).
      *
      * <p>The API requires at least one, and specifies hot reload only for modules that declare
      * <b>exactly</b> one - a module with several has no single entry to hand the reload to, and
@@ -28,11 +28,11 @@ parcelable ModuleCode {
     /** Native libraries the module wants {@code native_init} called on, from native_init.list. */
     List<String> moduleLibraryNames;
 
-    /** True for a module selected by {@code assets/xposed_init} rather than by targetApiVersion. */
+    /** True for a module selected by {@code assets/rk_init} rather than by targetApiVersion. */
     boolean legacy;
 
     /**
-     * module.prop {@code targetApiVersion}, verbatim, or 0 when the key is absent or unparseable.
+     * module.prop {@code targetApi}, verbatim, or 0 when the key is absent or unparseable.
      * A legacy module usually has none, but one that declares a value below 101 keeps it - {@link
      * #legacy} is what says how the module is loaded, not this.
      *
@@ -41,14 +41,14 @@ parcelable ModuleCode {
      * {@code de.robv.android.xposed} API, and {@link #legacy} is a boolean that cannot tell 101
      * from 102.</p>
      *
-     * <p>module.prop's {@code minApiVersion} is deliberately absent. The API puts that check on the
+     * <p>module.prop's {@code minApi} is deliberately absent. The API puts that check on the
      * module, through {@code XposedInterface#getApiVersion()}, and the manager reads module.prop
      * itself for what it displays - a copy here would have no reader.</p>
      */
     int targetApiVersion;
 
     /**
-     * module.prop {@code autoHotReload}: whether reinstalling the module app should offer a hot
+     * module.prop {@code hotReload}: whether reinstalling the module app should offer a hot
      * reload to the processes already running it, rather than leaving them on the old code until
      * they restart.
      *
