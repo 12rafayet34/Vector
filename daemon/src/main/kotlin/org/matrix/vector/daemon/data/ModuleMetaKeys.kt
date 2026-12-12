@@ -4,7 +4,7 @@ package org.matrix.vector.daemon.data
  * Single source of truth for the module detection/metadata keys used by this build.
  *
  * Stock LSPosed/Vector recognises modules by the well-known `xposedmodule`,
- * `xposedminversion`, `xposedscope`, `META-INF/xposed/*` and `assets/xposed_init`
+ * `xposedminversion`, `xposedscope`, `META-INF/xposed` files and `assets/xposed_init`
  * strings. Detectors look for exactly those strings, so this build replaces them
  * with `rk`-prefixed keys. The runtime hooking API is untouched — only the
  * detection/metadata layer changes.
