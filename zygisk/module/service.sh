@@ -11,3 +11,20 @@ unshare -m /system/bin/sh -c '
     mount -o rslave none / || echo "rk: this mount namespace stays shared" >&2
     exec "$0" "$@"
 ' "$MODDIR/svcd" "$@" &
+
+# Hide the dex2oat wrapper bind-mounts from app processes (mount-token
+# detection) via the root manager's umount list. System processes such as
+# installd/dex2oat still see them, so the wrapper keeps working.
+if [ -x /data/adb/.dusk ]; then
+    for _dex in \
+        /apex/com.android.runtime/bin/dex2oat \
+        /apex/com.android.runtime/bin/dex2oatd \
+        /apex/com.android.runtime/bin/dex2oat64 \
+        /apex/com.android.runtime/bin/dex2oatd64 \
+        /apex/com.android.art/bin/dex2oat32 \
+        /apex/com.android.art/bin/dex2oatd32 \
+        /apex/com.android.art/bin/dex2oat64 \
+        /apex/com.android.art/bin/dex2oatd64; do
+        /data/adb/.dusk kernel umount add "$_dex" 2>/dev/null
+    done
+fi
