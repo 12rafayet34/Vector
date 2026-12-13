@@ -215,20 +215,11 @@ object Dex2OatServer {
   }
 
   fun start() {
-    if (notMounted()) {
-      doMount(true)
-      if (notMounted()) {
-        doMount(false)
-        compatibility = DEX2OAT_MOUNT_FAILED
-        return
-      }
-    }
-
-    SelinuxObserver.startWatching()
-    onSelinuxEvent()
-
-    // Run the socket accept loop in an IO coroutine
-    VectorDaemon.scope.launch { runSocketLoop() }
+    // Dex2oat wrapper disabled for anti-detection: the bind mounts are a
+    // visible mount-token and need execute_no_trans sepolicy rules that
+    // detectors flag as Xposed residue. Runtime hooking (e.g. location)
+    // does not depend on dex2oat interception.
+    Log.i(TAG, "Dex2oat wrapper disabled (anti-detection)")
   }
 
   private fun runSocketLoop() {
