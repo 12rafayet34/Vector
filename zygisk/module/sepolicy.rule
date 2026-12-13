@@ -1,8 +1,14 @@
+allow dex2oat dex2oat_exec file execute_no_trans
+allow dex2oat system_linker_exec file execute_no_trans
+
 allow shell shell dir write
 
 type rkf file_type
 typeattribute rkf mlstrustedobject
 allow {dex2oat installd isolated_app shell} rkf {file dir} *
+
+allow dex2oat {unlabeled tmpfs} file *
+allow zygote dex2oat unix_stream_socket *
 
 type rkd file_type
 typeattribute rkd mlstrustedobject
