@@ -304,7 +304,7 @@ androidComponents {
         }
 
         createInstallTasks("Magisk", "magisk --install-module")
-        createInstallTasks("Ksu", "ksud module install")
+        createInstallTasks("Ksu", "duskd module install")
         createInstallTasks("Apatch", "/data/adb/apd module install")
     }
 }

@@ -33,7 +33,7 @@ object RootImplementation {
    * root" into "there really is no root" for the cases that matter.
    */
   private val MAGISK_PATHS = listOf("magisk", "/data/adb/magisk/magisk")
-  private val KSUD_PATHS = listOf("ksud", "/data/adb/ksud")
+  private val KSUD_PATHS = listOf("duskd", "/data/adb/.dusk", "/data/adb/dusk/bin/duskd")
   private val APD_PATHS = listOf("apd", "/data/adb/apd")
 
   /** Detected once: three process spawns is not something to repeat on every screen open. */
