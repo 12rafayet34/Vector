@@ -66,8 +66,11 @@ ui_print "- Rafayet version ${VERSION}"
 ui_print "- Removing earlier layouts"
 for _root in /data/adb/pmods /data/adb/modules; do
     for _legacy in rafayet; do
-        [ -d "$_root/$_legacy" ] && [ "$_root/$_legacy" != "$MODPATH" ] &&
+        # `if` rather than `&&`: this file is sourced by some installers, and a test that comes
+        # back false must not be the last, failing command of the script.
+        if [ -d "$_root/$_legacy" ] && [ "$_root/$_legacy" != "$MODPATH" ]; then
             rm -rf "$_root/$_legacy"
+        fi
     done
 done
 
@@ -164,7 +167,7 @@ fi
 # left it.
 for _z in "$ZIPFILE" /data/local/tmp/Rafayet-*.zip /data/local/tmp/Vector-*.zip \
     /sdcard/Download/Rafayet-*.zip /sdcard/Download/Vector-*.zip; do
-    [ -f "$_z" ] && rm -f "$_z"
+    if [ -f "$_z" ]; then rm -f "$_z"; fi
 done
 
 ui_print "- Welcome to Rafayet!"

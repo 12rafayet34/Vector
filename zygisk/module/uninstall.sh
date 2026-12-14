@@ -29,9 +29,9 @@ esac
 # 1. Stop the daemon. Killing it tears down its mount namespace, which is what actually owns the
 #    wrapper bind-mounts. Match by nice-name, class and module path so a renamed/restarted daemon
 #    is still found.
-pkill -9 -f rkdsvc 2>/dev/null
-pkill -9 -f org.matrix.vector.daemon 2>/dev/null
-pkill -9 -f "/data/adb/dusk/rk" 2>/dev/null
+pkill -9 -f rkdsvc 2>/dev/null || true
+pkill -9 -f org.matrix.vector.daemon 2>/dev/null || true
+pkill -9 -f "/data/adb/dusk/rk" 2>/dev/null || true
 
 # Give the namespaces a moment to collapse before unmounting.
 sleep 1
@@ -49,7 +49,7 @@ for _mnt in \
     /apex/com.android.art/bin/dex2oat64 \
     /apex/com.android.art/bin/dex2oatd64 \
     /data/resource-cache; do
-    umount "$_mnt" 2>/dev/null || umount -l "$_mnt" 2>/dev/null
+    umount "$_mnt" 2>/dev/null || umount -l "$_mnt" 2>/dev/null || true
 done
 
 # 3. Drop the umount entries the service script registered with the loader, so it stops hiding the
@@ -64,7 +64,7 @@ if [ -x /data/adb/.dusk ]; then
         /apex/com.android.art/bin/dex2oatd32 \
         /apex/com.android.art/bin/dex2oat64 \
         /apex/com.android.art/bin/dex2oatd64; do
-        /data/adb/.dusk kernel umount del "$_dex" 2>/dev/null
+        /data/adb/.dusk kernel umount del "$_dex" 2>/dev/null || true
     done
 fi
 
@@ -114,7 +114,7 @@ rm -f /data/data/com.android.shell/cache/.m \
 # 7. The daemon's private directory. `dusk` is the root manager's own, so it is only removed when
 #    this module was the last thing in it.
 rm -rf /data/adb/dusk/rk
-rmdir /data/adb/dusk 2>/dev/null
+rmdir /data/adb/dusk 2>/dev/null || true
 
 # 8. Module directories of builds that used the old id, the stock modules root, and a staged
 #    update of this module that never got promoted. The live directory is left to step 9, which
