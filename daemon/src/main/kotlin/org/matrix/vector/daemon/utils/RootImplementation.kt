@@ -33,7 +33,11 @@ object RootImplementation {
    * root" into "there really is no root" for the cases that matter.
    */
   private val MAGISK_PATHS = listOf("magisk", "/data/adb/magisk/magisk")
-  private val KSUD_PATHS = listOf("duskd", "/data/adb/.dusk", "/data/adb/dusk/t2v9q/duskd")
+  // Stock KernelSU and its forks keep `ksud`; earlier forks of this project's root manager
+  // renamed it to `duskd`/`.dusk`. Keep both so a device is never reported as rootless just
+  // because its manager renamed the binary.
+  private val KSUD_PATHS =
+      listOf("ksud", "/data/adb/ksud", "duskd", "/data/adb/.dusk", "/data/adb/dusk/t2v9q/duskd")
   private val APD_PATHS = listOf("apd", "/data/adb/apd")
 
   /** Detected once: three process spawns is not something to repeat on every screen open. */

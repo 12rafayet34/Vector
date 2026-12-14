@@ -53,8 +53,20 @@ for _mnt in \
 done
 
 # 3. Drop the umount entries the service script registered with the loader, so it stops hiding the
-#    dex2oat paths from app processes.
-if [ -x /data/adb/.dusk ]; then
+#    dex2oat paths from app processes. Same binary discovery as service.sh: the loader may be
+#    `ksud` (stock KernelSU and BakaSU), or an earlier fork's `duskd`/`.dusk`.
+KSUTIL=""
+for _c in ksud /data/adb/ksud /data/adb/.dusk duskd; do
+    case "$_c" in
+        */*)
+            if [ -x "$_c" ]; then KSUTIL="$_c"; break; fi
+            ;;
+        *)
+            if command -v "$_c" >/dev/null 2>&1; then KSUTIL="$_c"; break; fi
+            ;;
+    esac
+done
+if [ -n "$KSUTIL" ]; then
     for _dex in \
         /apex/com.android.runtime/bin/dex2oat \
         /apex/com.android.runtime/bin/dex2oatd \
@@ -64,7 +76,7 @@ if [ -x /data/adb/.dusk ]; then
         /apex/com.android.art/bin/dex2oatd32 \
         /apex/com.android.art/bin/dex2oat64 \
         /apex/com.android.art/bin/dex2oatd64; do
-        /data/adb/.dusk kernel umount del "$_dex" 2>/dev/null || true
+        "$KSUTIL" kernel umount del "$_dex" 2>/dev/null || true
     done
 fi
 

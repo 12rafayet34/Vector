@@ -648,13 +648,16 @@ object FileSystem {
             addProcOutput("full.log", "logcat", "-b", "all", "-d")
             addProcOutput("dmesg.log", "dmesg")
 
-            // Gather system module states safely
-            val magiskDataDir = File("/data/adb/pmods")
-            if (magiskDataDir.exists() && magiskDataDir.isDirectory) {
-              magiskDataDir.listFiles()?.forEach { moduleDir ->
-                val modName = moduleDir.name
-                listOf("module.prop", "remove", "disable", "update", "sepolicy.rule").forEach {
-                  addFile("modules/$modName/$it", File(moduleDir, it))
+            // Gather system module states safely. Stock KernelSU (and BakaSU) keeps modules under
+            // /data/adb/modules; earlier forks of this project's manager renamed that to
+            // /data/adb/pmods. Read whichever exists, both when a mixed install is being reported.
+            listOf("/data/adb/modules", "/data/adb/pmods").forEach { root ->
+              val magiskDataDir = File(root)
+              if (magiskDataDir.exists() && magiskDataDir.isDirectory) {
+                magiskDataDir.listFiles()?.forEach { moduleDir ->
+                  val modName = moduleDir.name
+                  listOf("module.prop", "remove", "disable", "update", "sepolicy.rule")
+                      .forEach { addFile("modules/$modName/$it", File(moduleDir, it)) }
                 }
               }
             }

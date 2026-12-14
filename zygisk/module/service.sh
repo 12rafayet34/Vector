@@ -15,7 +15,22 @@ unshare -m /system/bin/sh -c '
 # Hide the dex2oat wrapper bind-mounts from app processes (mount-token
 # detection) via the root manager's umount list. System processes such as
 # installd/dex2oat still see them, so the wrapper keeps working.
-if [ -x /data/adb/.dusk ]; then
+#
+# The binary that owns the umount list differs by manager: stock KernelSU and
+# its forks (BakaSU included) keep `ksud` on PATH and at /data/adb/ksud, while
+# earlier forks of this project's manager renamed it to `.dusk`/`duskd`.
+KSUTIL=""
+for _c in ksud /data/adb/ksud /data/adb/.dusk duskd; do
+    case "$_c" in
+        */*)
+            if [ -x "$_c" ]; then KSUTIL="$_c"; break; fi
+            ;;
+        *)
+            if command -v "$_c" >/dev/null 2>&1; then KSUTIL="$_c"; break; fi
+            ;;
+    esac
+done
+if [ -n "$KSUTIL" ]; then
     for _dex in \
         /apex/com.android.runtime/bin/dex2oat \
         /apex/com.android.runtime/bin/dex2oatd \
@@ -25,6 +40,6 @@ if [ -x /data/adb/.dusk ]; then
         /apex/com.android.art/bin/dex2oatd32 \
         /apex/com.android.art/bin/dex2oat64 \
         /apex/com.android.art/bin/dex2oatd64; do
-        /data/adb/.dusk kernel umount add "$_dex" 2>/dev/null
+        "$KSUTIL" kernel umount add "$_dex" 2>/dev/null || true
     done
 fi
