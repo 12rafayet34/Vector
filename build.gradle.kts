@@ -221,7 +221,10 @@ val versionNameProvider = providers.of(GitLatestTagValueSource::class.java) {}
 
 val injectedPackageName = "com.android.shell"
 val injectedPackageUid = 2000
-val defaultManagerPackageName = "com.rafayet.msvc"
+// Not the author's name: `pm list packages` is readable by every app, so an applicationId that
+// spells one out is a label on the device. The framework never shows this string; the manager's
+// own UI names itself.
+val defaultManagerPackageName = "com.msvc.core"
 val managerNamespace = "org.matrix.vector.manager"
 
 val androidTargetSdkVersion = 37

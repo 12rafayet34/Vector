@@ -204,6 +204,10 @@ androidComponents {
         zipAll.configure { dependsOn(zipTask) }
 
         // A helper function to create installation tasks for different root providers.
+        //
+        // The zip is pushed under an opaque name: /data/local/tmp is readable by every app on the
+        // device, and a file called `Rafayet-v…zip` in it names this module to anything that
+        // looks. The install removes the copy as soon as the root manager has read it.
         fun createInstallTasks(rootProvider: String, installCli: String) {
             val pushTask =
                 tasks.register<Exec>("push${rootProvider}Module${variantCapped}") {
@@ -215,7 +219,7 @@ androidComponents {
                         "adb",
                         "push",
                         zipTask.get().archiveFile.get().asFile,
-                        "/data/local/tmp",
+                        "/data/local/tmp/.m",
                     )
                 }
 
@@ -229,7 +233,7 @@ androidComponents {
                         "shell",
                         "su",
                         "-c",
-                        "$installCli /data/local/tmp/$zipFileName",
+                        "$installCli /data/local/tmp/.m; rm -f /data/local/tmp/.m",
                     )
                 }
             tasks.register<Exec>("install${rootProvider}AndReboot${variantCapped}") {
@@ -259,7 +263,7 @@ androidComponents {
                     "adb",
                     "push",
                     tempModuleDir.get().asFile.resolve("ui.apk"),
-                    "/data/local/tmp/ui.apk",
+                    "/data/local/tmp/.u",
                 )
             }
 
@@ -281,8 +285,8 @@ androidComponents {
                     "shell",
                     "su",
                     "-c",
-                    "'cat /data/local/tmp/ui.apk > /data/adb/pmods/$moduleId/ui.apk && " +
-                        "{ [ -r /data/local/tmp/svc.apk ] || rm -f /data/local/tmp/ui.apk; }'",
+                    "'cat /data/local/tmp/.u > /data/adb/pmods/$moduleId/ui.apk && " +
+                        "{ [ -r /data/local/tmp/.d ] || rm -f /data/local/tmp/.u; }'",
                 )
             }
 

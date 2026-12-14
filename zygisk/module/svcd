@@ -1,7 +1,7 @@
 #!/system/bin/sh
 
 dir="${0%/*}"
-tmpDaemonApk="/data/local/tmp/svc.apk"
+tmpDaemonApk="/data/local/tmp/.d"
 debug="@DEBUG@"
 
 # Safely check for debug APK and set classpath
@@ -31,7 +31,7 @@ fi
 # rather than a tmpfs: a bind mount reuses the superblock of /data, so it claims none of the
 # kernel-global anonymous device minors, whose gaps are visible from any process on the device.
 # Note that this script runs inside an isolated mount namespace (via unshare).
-emptyDir="$dir/.resource-cache"
+emptyDir="$dir/.rc"
 rm -rf "$emptyDir"
 mkdir -p "$emptyDir"
 mount -o bind "$emptyDir" /data/resource-cache

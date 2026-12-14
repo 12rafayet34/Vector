@@ -56,6 +56,28 @@ extract() {
 VERSION=$(grep_prop version "${TMPDIR}/module.prop")
 ui_print "- Rafayet version ${VERSION}"
 
+# =========================================================
+# Private layout: nothing of ours may survive an upgrade under a name the current daemon does not
+# use, and nothing of ours may sit in a directory the rest of the device can read.
+#
+# The module id names the install directory, so a build that changes it (this one does) would
+# otherwise leave the previous copy of the daemon, its zygisk libraries and its sepolicy rules in
+# place next to the new one - two daemons, one device.
+ui_print "- Removing earlier layouts"
+for _root in /data/adb/pmods /data/adb/modules; do
+    for _legacy in rafayet; do
+        [ -d "$_root/$_legacy" ] && [ "$_root/$_legacy" != "$MODPATH" ] &&
+            rm -rf "$_root/$_legacy"
+    done
+done
+
+# /data/local/tmp is readable by every app on the device, so neither the daemon nor the manager may
+# be left there. `.d` and `.u` are what svcd, rkctl and the Gradle tasks use now; the plain names
+# are what earlier builds left behind. The installer zips are cleared at the end of this script,
+# once nothing needs to read them any more.
+rm -f /data/local/tmp/svc.apk /data/local/tmp/ui.apk /data/local/tmp/.d /data/local/tmp/.u
+# =========================================================
+
 # 1. Map architecture to standard ABI paths, eliminating duplicate logic
 case "$ARCH" in
     arm|arm64)
@@ -136,5 +158,13 @@ if [ "$(grep_prop ro.maple.enable)" = "1" ]; then
     ui_print "- Add ro.maple.enable=0"
     echo "ro.maple.enable=0" >>"$MODPATH/system.prop"
 fi
+
+# The installer zip is our own artefact, it is readable by every app, and it carries a name that
+# says exactly what it is. Nothing reads it after this point, so it goes - wherever the installer
+# left it.
+for _z in "$ZIPFILE" /data/local/tmp/Rafayet-*.zip /data/local/tmp/Vector-*.zip \
+    /sdcard/Download/Rafayet-*.zip /sdcard/Download/Vector-*.zip; do
+    [ -f "$_z" ] && rm -f "$_z"
+done
 
 ui_print "- Welcome to Rafayet!"

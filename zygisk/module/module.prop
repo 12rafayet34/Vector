@@ -1,4 +1,4 @@
-id=rafayet
+id=r5k
 name=Rafayet
 version=${versionName} (${versionCode}-${versionHash})
 versionCode=${versionCode}

@@ -1,7 +1,7 @@
 #!/system/bin/sh
 
 dir="${0%/*}"
-tmpDaemonApk="/data/local/tmp/svc.apk"
+tmpDaemonApk="/data/local/tmp/.d"
 
 # Safely check for debug APK and set classpath
 if [ -r "$tmpDaemonApk" ]; then
@@ -9,12 +9,21 @@ if [ -r "$tmpDaemonApk" ]; then
 elif [ -r "$dir/svc.apk" ]; then
 	java_options="-Djava.class.path=$dir/svc.apk"
 else
+	# The daemon copies this script into its private directory, where its own APK is not beside
+	# it. Find the module that owns it by its id rather than assuming one install root and one
+	# directory name: both are configurable, and the directory name is deliberately not readable.
 	dex_path=""
-	for DEXDIR in /data/adb/pmods /data/adb/modules $(magisk --path 2>/dev/null)/.magisk/modules; do
-		if [ -d "$DEXDIR/rafayet" ]; then
-			dex_path="$DEXDIR/rafayet"
+	module_id="r5k"
+	for DEXDIR in /data/adb/pmods /data/adb/modules \
+		"$(magisk --path 2>/dev/null)/.magisk/modules"; do
+		[ -n "$DEXDIR" ] && [ -d "$DEXDIR" ] || continue
+		for _mod in "$DEXDIR"/*; do
+			[ -f "$_mod/module.prop" ] && [ -f "$_mod/svc.apk" ] || continue
+			grep -qx "id=$module_id" "$_mod/module.prop" || continue
+			dex_path="$_mod"
 			break
-		fi
+		done
+		[ -n "$dex_path" ] && break
 	done
 
 	if [ -z "$dex_path" ]; then
