@@ -74,7 +74,7 @@ val ModuleLoad.apkOrNull: ModuleCode?
   get() = (this as? ModuleLoad.Loaded)?.apk
 
 object FileSystem {
-  val basePath: Path = Paths.get("/data/adb/dusk/rk")
+  val basePath: Path = Paths.get("/data/.dusk/dusk/rk")
   val logDirPath: Path = basePath.resolve("log")
   val oldLogDirPath: Path = basePath.resolve("log.old")
   val modulePath: Path = basePath.resolve("modules")
@@ -649,7 +649,7 @@ object FileSystem {
             addProcOutput("dmesg.log", "dmesg")
 
             // Gather system module states safely
-            val magiskDataDir = File("/data/adb/pmods")
+            val magiskDataDir = File("/data/.dusk/pmods")
             if (magiskDataDir.exists() && magiskDataDir.isDirectory) {
               magiskDataDir.listFiles()?.forEach { moduleDir ->
                 val modName = moduleDir.name

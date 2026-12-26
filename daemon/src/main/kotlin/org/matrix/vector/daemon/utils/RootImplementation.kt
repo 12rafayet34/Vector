@@ -33,7 +33,7 @@ object RootImplementation {
    * root" into "there really is no root" for the cases that matter.
    */
   private val MAGISK_PATHS = listOf("magisk", "/data/adb/magisk/magisk")
-  private val KSUD_PATHS = listOf("duskd", "/data/adb/.dusk", "/data/adb/dusk/bin/duskd")
+  private val KSUD_PATHS = listOf("ksud", "/data/.dusk/.dusk", "/data/.dusk/dusk/bin/ksud")
   private val APD_PATHS = listOf("apd", "/data/adb/apd")
 
   /** Detected once: three process spawns is not something to repeat on every screen open. */
@@ -42,7 +42,7 @@ object RootImplementation {
   /**
    * [binary] is the path detection actually got an answer from, and the one the flash then uses.
    *
-   * Not re-derived at install time: `ksud` may be on the daemon's PATH or only at /data/adb/ksud,
+   * Not re-derived at install time: `ksud` may be on the daemon's PATH or only at /data/.dusk/dusk/bin/ksud,
    * and the version probe already established which. Guessing again invites the flash to fail on a
    * device where detection succeeded.
    */

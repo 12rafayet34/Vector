@@ -1,1 +1,1 @@
-rm -rf /data/adb/dusk/rk
+rm -rf /data/.dusk/dusk/rk

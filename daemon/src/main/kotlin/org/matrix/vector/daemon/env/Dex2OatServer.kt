@@ -138,7 +138,7 @@ object Dex2OatServer {
 
     // Resolve the hooker libs beside the daemon APK (the module dir) rather than hardcoding a
     // mount path, so this works whether the root manager exposes modules under /data/adb/modules,
-    // /data/adb/pmods, or anywhere else the daemon was launched from.
+    // /data/.dusk/pmods, or anywhere else the daemon was launched from.
     val moduleDir = FileSystem.daemonApkPath.parent.toString()
     openDex2oat(4, "$moduleDir/bin/librkh32.so")
     openDex2oat(5, "$moduleDir/bin/librkh64.so")

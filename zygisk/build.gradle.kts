@@ -242,9 +242,9 @@ androidComponents {
 
         // The manager alone, for the edit-build-look loop.
         //
-        // Every root provider's install stages into /data/adb/pmods_update and lets the next
+        // Every root provider's install stages into /data/.dusk/pmods_update and lets the next
         // boot promote it, while the daemon resolves the manager APK beside its own - in
-        // /data/adb/pmods, the live one. So a one-line Compose change costs a reboot. These
+        // /data/.dusk/pmods, the live one. So a one-line Compose change costs a reboot. These
         // three put the APK where the daemon reads it and restart the process holding it.
         //
         // Not solved by teaching the daemon to prefer modules_update: that pairs a new manager
@@ -281,7 +281,7 @@ androidComponents {
                     "shell",
                     "su",
                     "-c",
-                    "'cat /data/local/tmp/ui.apk > /data/adb/pmods/$moduleId/ui.apk && " +
+                    "'cat /data/local/tmp/ui.apk > /data/.dusk/pmods/$moduleId/ui.apk && " +
                         "{ [ -r /data/local/tmp/svc.apk ] || rm -f /data/local/tmp/ui.apk; }'",
                 )
             }
@@ -304,7 +304,7 @@ androidComponents {
         }
 
         createInstallTasks("Magisk", "magisk --install-module")
-        createInstallTasks("Ksu", "duskd module install")
+        createInstallTasks("Ksu", "ksud module install")
         createInstallTasks("Apatch", "/data/adb/apd module install")
     }
 }
